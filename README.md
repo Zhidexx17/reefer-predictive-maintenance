@@ -10,12 +10,12 @@ The project analyzes simulated IoT telemetry from the cold-chain fleet of PT Tra
 
 ## Data
 
-Both sources share nine fields: `timestamp`, `truck_id`, `ambient_temp`, `set_point_temp`, `return_air_temp`, `compressor_vibration`, `door_open_minutes`, `compressor_run_hours`, and a maintenance label. The telemetry is simulated and distributed with the course assignment.
+Both files share nine fields: `timestamp`, `truck_id`, `ambient_temp`, `set_point_temp`, `return_air_temp`, `compressor_vibration`, `door_open_minutes`, `compressor_run_hours`, and a maintenance label. The telemetry is simulated and distributed with the course assignment.
 
-| Source | Size | Label | Notes |
+| File | Size | Label | Notes |
 |---|---|---|---|
-| BigQuery `reefer_telematics` | 50,000 rows × 9 columns | `maintenance_required` | `compressor_vibration` has 2,610 NULLs (~5.2%); Normal 45,647 vs Failure 4,351 |
-| `data/reefer_telematics_data.csv` | 5,000 rows × 9 columns, 50 trucks, 2025-01-01 to 2025-07-28 | `reefer_failure_predicted` | 4,457 vs 543; no missing values; a sample that differs from the BigQuery table |
+| `data/reefer_telematics_final.csv` | 50,000 rows × 10 columns, 100 trucks, 2025-01-01 to 2025-03-31 | `maintenance_required` | Curated `reefer_telematics_final`: duplicates removed, `compressor_vibration` imputed with 40.0, `temp_gap` added. Classes 45,647 / 4,353. |
+| `data/reefer_telematics_data.csv` | 5,000 rows × 9 columns, 50 trucks, 2025-01-01 to 2025-07-28 | `reefer_failure_predicted` | Separate simulated sample distributed with the assignment (4,457 vs 543, no missing values); not the source of the reported numbers |
 
 ## Method
 
@@ -42,20 +42,21 @@ At threshold 0.0257 the model flags every failure with precision 0.0881, a safet
 ## Repository contents
 
 ```
-report/IS429-lab-report.docx        final lab report with screenshots
-sql/bigquery-pipeline.sql           BigQuery SQL: cleaning, transformation, EDA, curation, modeling, explain
-data/reefer_telematics_data.csv     5,000-row sample dataset
-data/README.md                      dataset notes
+report/IS429-lab-report.docx       final lab report with screenshots
+sql/bigquery-pipeline.sql          BigQuery SQL: cleaning, transformation, EDA, curation, modeling, explain
+data/reefer_telematics_final.csv   curated 50,000-row table (cleaning applied, temp_gap included)
+data/reefer_telematics_data.csv    5,000-row course sample (separate draw)
+data/README.md                     dataset notes
 ```
 
 ## How to run and reproduce
 
-The repository includes the SQL pipeline, report, and 5,000-row sample. It does not include the 50,000-row BigQuery table behind the reported numbers.
+The repository includes the SQL pipeline, the report, the curated 50,000-row table, and the 5,000-row course sample.
 
 1. Open `sql/bigquery-pipeline.sql`. Blocks are separated by `===` headers and reference the dataset `is429-bda-raflyahmadjulyana.transabc_logistik`; replace that path with your own project and dataset.
-2. Run the blocks in the BigQuery console in order: cleaning, transformation, EDA, curation, modeling, explain. Make the model name in the explain query match the one you created.
-3. To reproduce the report's figures, load the 50,000-row `reefer_telematics` table. The bundled CSV has different columns, label name, and class balance, so it produces different results.
-4. Rebuild the Looker Studio dashboard from the curated table if needed; the original report link no longer loads because its BigQuery source is gone (see Limitations).
+2. Upload `data/reefer_telematics_final.csv` to BigQuery as table `reefer_telematics_final`: it already has the cleaning blocks applied (duplicates removed, `compressor_vibration` imputed with 40.0, `temp_gap` added). Run the modeling block and the `ML.GLOBAL_EXPLAIN` query against it. To redo the cleaning from the raw table, load the raw 50,000-row `reefer_telematics` table instead and run the blocks in order.
+3. Make the model name in the explain query match the one you created.
+4. Rebuild the Looker Studio dashboard from `reefer_telematics_final`; the original report link no longer loads because its BigQuery source is gone (see Limitations).
 
 ## Team and course context
 
@@ -63,7 +64,7 @@ Sole author: Rafly Ahmad Julyana. The final exam had three questions weighted 40
 
 ## Limitations
 
-- The 50,000-row, 2,610-NULL, and 45,647-versus-4,351 figures come from the lab report and cannot be re-derived from the bundled 5,000-row CSV.
+- `data/reefer_telematics_final.csv` is the curated table, so the raw 2,610 NULL values cannot be re-counted from it. The lab report prints the class-1 count as 4,351, while the CSV has 4,353 class-1 rows (class 0: 45,647; total 50,000).
 - The telemetry is simulated and the company is fictional; no production fleet validation exists.
 - ROC AUC 0.6271 is moderate; the result is the recall-versus-precision trade-off, not high accuracy.
 - BigQuery ML selected the model automatically; no manual hyperparameter tuning.
