@@ -4,9 +4,13 @@ Predicting cooling-system (reefer) failures in a cold-chain fleet with BigQuery 
 
 `IS429 Big Data Analytics` · class C / lab CL · semester 3, odd semester 2025/2026 · individual final exam · Rafly Ahmad Julyana · BigQuery · BigQuery ML · Looker Studio
 
+![Looker Studio reefer monitoring dashboard: total trucks, average cargo temperature, critical units, temperature and vibration trend, and repair priority list](figures/dashboard-looker-studio.png)
+
+*Looker Studio dashboard (screenshot): 100 trucks, average cargo temperature 1.85 °C, 4,353 critical units, a cargo-temperature / compressor-vibration trend, and a repair priority list. Live report: [Dashboard TransABC](https://lookerstudio.google.com/reporting/e9a16792-5937-4f8a-a019-5e82df20bb0e) (verified 16 December 2026, data refreshed 12:39 WIB).*
+
 ## Overview
 
-The project analyzes simulated IoT telemetry from the cold-chain fleet of PT TransABC Logistik (fictional, Transportation sector) to flag reefers due for maintenance. It covers profiling, cleaning, feature engineering, EDA, table curation, a logistic-regression model with global attribution, and a Looker Studio dashboard that is no longer live because its BigQuery source table no longer exists (see Limitations).
+The project analyzes simulated IoT telemetry from the cold-chain fleet of PT TransABC Logistik (fictional, Transportation sector) to flag reefers due for maintenance. It covers profiling, cleaning, feature engineering, EDA, table curation, a logistic-regression model with global attribution, and a public Looker Studio dashboard (screenshot above, live link in the caption).
 
 ## Data
 
@@ -47,6 +51,7 @@ sql/bigquery-pipeline.sql          BigQuery SQL: cleaning, transformation, EDA, 
 data/reefer_telematics_final.csv   curated 50,000-row table (cleaning applied, temp_gap included)
 data/reefer_telematics_data.csv    5,000-row course sample (separate draw)
 data/README.md                     dataset notes
+figures/dashboard-looker-studio.png  Looker Studio dashboard screenshot
 ```
 
 ## How to run and reproduce
@@ -56,7 +61,7 @@ The repository includes the SQL pipeline, the report, the curated 50,000-row tab
 1. Open `sql/bigquery-pipeline.sql`. Blocks are separated by `===` headers and reference the dataset `is429-bda-raflyahmadjulyana.transabc_logistik`; replace that path with your own project and dataset.
 2. Upload `data/reefer_telematics_final.csv` to BigQuery as table `reefer_telematics_final`: it already has the cleaning blocks applied (duplicates removed, `compressor_vibration` imputed with 40.0, `temp_gap` added). Run the modeling block and the `ML.GLOBAL_EXPLAIN` query against it. To redo the cleaning from the raw table, load the raw 50,000-row `reefer_telematics` table instead and run the blocks in order.
 3. Make the model name in the explain query match the one you created.
-4. Rebuild the Looker Studio dashboard from `reefer_telematics_final`; the original report link no longer loads because its BigQuery source is gone (see Limitations).
+4. Open the Looker Studio dashboard through the link in the caption (verified again on 16 December 2026); to rebuild it, recreate the report from `reefer_telematics_final`.
 
 ## Team and course context
 
@@ -68,4 +73,4 @@ Sole author: Rafly Ahmad Julyana. The final exam had three questions weighted 40
 - The telemetry is simulated and the company is fictional; no production fleet validation exists.
 - ROC AUC 0.6271 is moderate; the result is the recall-versus-precision trade-off, not high accuracy.
 - BigQuery ML selected the model automatically; no manual hyperparameter tuning.
-- The Looker Studio dashboard linked in the lab report no longer loads: its data source, BigQuery table `is429-bda-raflyahmadjulyana.transabc_logistik.reefer_telematics_final`, does not exist (verified 16 December 2026), so every tile shows a data-set configuration error. The dashboard screenshots in the report are the remaining evidence.
+- The Looker Studio dashboard depends on the BigQuery table `is429-bda-raflyahmadjulyana.transabc_logistik.reefer_telematics_final`: when that table was unavailable earlier on 16 December 2026 every tile showed a data-set configuration error; later the same day the dashboard loaded again (verified 16 December 2026, data refreshed 12:39 WIB). A screenshot is included at `figures/dashboard-looker-studio.png`.
