@@ -6,7 +6,7 @@ Predicting cooling-system (reefer) failures in a cold-chain fleet with BigQuery 
 
 ## Overview
 
-The project analyzes simulated IoT telemetry from the cold-chain fleet of PT TransABC Logistik (fictional, Transportation sector) to flag reefers due for maintenance. It covers profiling, cleaning, feature engineering, EDA, table curation, a logistic-regression model with global attribution, and a public dashboard: https://lookerstudio.google.com/reporting/e9a16792-5937-4f8a-a019-5e82df20bb0e
+The project analyzes simulated IoT telemetry from the cold-chain fleet of PT TransABC Logistik (fictional, Transportation sector) to flag reefers due for maintenance. It covers profiling, cleaning, feature engineering, EDA, table curation, a logistic-regression model with global attribution, and a Looker Studio dashboard that is no longer live because its BigQuery source table no longer exists (see Limitations).
 
 ## Data
 
@@ -55,7 +55,7 @@ The repository includes the SQL pipeline, report, and 5,000-row sample. It does 
 1. Open `sql/bigquery-pipeline.sql`. Blocks are separated by `===` headers and reference the dataset `is429-bda-raflyahmadjulyana.transabc_logistik`; replace that path with your own project and dataset.
 2. Run the blocks in the BigQuery console in order: cleaning, transformation, EDA, curation, modeling, explain. Make the model name in the explain query match the one you created.
 3. To reproduce the report's figures, load the 50,000-row `reefer_telematics` table. The bundled CSV has different columns, label name, and class balance, so it produces different results.
-4. Open the dashboard through the public link above; editing it requires access to the original Looker Studio report.
+4. Rebuild the Looker Studio dashboard from the curated table if needed; the original report link no longer loads because its BigQuery source is gone (see Limitations).
 
 ## Team and course context
 
@@ -67,3 +67,4 @@ Sole author: Rafly Ahmad Julyana. The final exam had three questions weighted 40
 - The telemetry is simulated and the company is fictional; no production fleet validation exists.
 - ROC AUC 0.6271 is moderate; the result is the recall-versus-precision trade-off, not high accuracy.
 - BigQuery ML selected the model automatically; no manual hyperparameter tuning.
+- The Looker Studio dashboard linked in the lab report no longer loads: its data source, BigQuery table `is429-bda-raflyahmadjulyana.transabc_logistik.reefer_telematics_final`, does not exist (verified 16 December 2026), so every tile shows a data-set configuration error. The dashboard screenshots in the report are the remaining evidence.
